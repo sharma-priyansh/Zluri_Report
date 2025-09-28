@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee App Catalog Case Study - Priyansh Sharma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Neutral Professional -->
+    <!-- Application Structure Plan: The application is designed as a single-page, vertical scroll experience to mirror the flow of a presentation or report. A sticky top navigation allows users to easily jump between key sections of the case study. This structure was chosen for its simplicity and narrative flow, guiding the user logically from the problem statement and research through to the proposed solution and its metrics. It's more intuitive than a multi-page site for a self-contained report, allowing for easy synthesis of information. Key interactions include filtering competitive research and exploring an interactive feature prioritization matrix, which encourages engagement with the core analysis. -->
+    <!-- Visualization & Content Choices: 
+        - Problem Statement -> Inform -> Contextual Text Blocks -> Static Display -> To clearly define the project's scope and goals at the outset -> HTML/Tailwind.
+        - Competitive Research -> Organize/Compare -> Filterable Card Grid -> User clicks buttons to filter competitors by type -> Allows users to easily digest a large amount of research by focusing on relevant categories -> Vanilla JS.
+        - User Personas -> Inform/Empathize -> Styled Cards -> Static Display -> To build empathy and provide a clear, visual representation of the target users -> HTML/Tailwind.
+        - User Journey Map -> Organize/Change -> Styled HTML/CSS Timeline -> Static Display -> To visually represent the user's process and pinpoint pain points without complex graphics -> HTML/Tailwind.
+        - Feature Prioritization -> Compare/Organize -> Interactive Bubble Chart -> Hover to see details -> A 2x2 Impact/Effort matrix is a standard PM tool; a bubble chart is a highly effective and interactive way to visualize this data, making it more engaging than a static table -> Chart.js/Canvas.
+        - Wireframes -> Inform/Organize -> Styled HTML Divs -> Static Display -> To provide a low-fidelity visual of the proposed solution's UI in a web-native format -> HTML/Tailwind.
+        - Success Metrics -> Inform/Compare -> Bar Chart & Stat Cards -> Animation on load -> To clearly present the key performance indicators and projected improvements in a visually impactful way -> Chart.js/Canvas.
+        - Go-To-Market -> Organize -> Styled HTML/CSS Roadmap -> Static Display -> To outline the strategic rollout plan in a clear, sequential format -> HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #1a202c;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: #3b82f6;
+        }
+        .nav-link-active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .stat-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-gray-200">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-bold text-xl text-gray-800">App Catalog Case Study</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#problem" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Problem</a>
+                        <a href="#research" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Research</a>
+                        <a href="#personas" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Personas</a>
+                        <a href="#features" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Features</a>
+                        <a href="#wireframes" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Wireframes</a>
+                        <a href="#metrics" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700">Metrics</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-gray-900">Designing an Employee App Catalog</h1>
+                <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">A Product Management Case Study for Zluri</p>
+                <div class="mt-8">
+                    <p class="text-lg font-semibold text-gray-800">Priyansh Sharma</p>
+                    <p class="text-md text-gray-600">ID: 22BCE2381</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="problem" class="py-16 md:py-24">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">The Challenge: Bridging the App Discovery Gap</h2>
+                    <p class="mt-4 text-lg text-gray-600">This section outlines the core business problems Zluri faces regarding application discovery and access. The goal is to define the scope and objectives for the proposed Employee App Catalog, which aims to streamline workflows for both employees and IT departments.</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                    <div class="bg-white p-6 rounded-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-900">Problem Statement</h3>
+                        <p class="mt-2 text-gray-600">Employees struggle to discover and access company-approved applications, leading to inefficiency, security risks from "Shadow IT," and a high volume of repetitive support tickets for the IT department. This disjointed experience hinders productivity and creates unnecessary administrative overhead.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-900">Project Goals</h3>
+                        <ul class="mt-2 text-gray-600 list-disc list-inside space-y-1">
+                            <li><strong>Empower Employees:</strong> Create a single, intuitive place to discover, learn about, and request access to all approved work applications.</li>
+                            <li><strong>Reduce IT Overhead:</strong> Decrease the number of basic access request tickets and questions about available software.</li>
+                            <li><strong>Enhance Security:</strong> Mitigate Shadow IT by making approved tools easily accessible and visible.</li>
+                            <li><strong>Improve Productivity:</strong> Ensure employees can find and use the best tools for their jobs quickly.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="research" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Competitive Research & Analysis</h2>
+                    <p class="mt-4 text-lg text-gray-600">To inform our design, we analyzed a variety of existing platforms, from enterprise marketplaces to internal IT portals. This research helps us understand user expectations and identify best practices for app discovery, information architecture, and user experience. Use the filters to explore findings from different platform types.</p>
+                </div>
+                <div class="mt-10 flex justify-center items-center space-x-2 md:space-x-4">
+                    <button id="filter-all" class="filter-btn bg-blue-500 text-white px-4 py-2 rounded-full font-semibold">All</button>
+                    <button id="filter-enterprise" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold border">Enterprise</button>
+                    <button id="filter-internal" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold border">Internal</button>
+                    <button id="filter-consumer" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold border">Consumer</button>
+                </div>
+                <div id="competitor-grid" class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+            </div>
+        </section>
+
+        <section id="personas" class="py-16 md:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">User Personas</h2>
+                    <p class="mt-4 text-lg text-gray-600">To ground our design in user-centric thinking, we developed three key personas representing the primary users of the Employee App Catalog. These personas capture the diverse needs, goals, and frustrations of employees across the organization, ensuring our solution is both practical and empathetic.</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+                        <h3 class="text-2xl font-bold text-gray-900">Anika, The New Marketer</h3>
+                        <p class="mt-2 text-sm text-blue-500 font-semibold">"What tools does the marketing team actually use?"</p>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Goals:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Get up to speed on team workflows quickly.</li>
+                                <li>Find the right tools for campaign management.</li>
+                                <li>Collaborate effectively with her new colleagues.</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Frustrations:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Onboarding documents are outdated.</li>
+                                <li>Spends hours asking colleagues for tool recommendations.</li>
+                                <li>Unsure of the process to request software access.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+                        <h3 class="text-2xl font-bold text-gray-900">David, The Veteran Engineer</h3>
+                        <p class="mt-2 text-sm text-blue-500 font-semibold">"Is there a better tool for code reviews? I'll just use what I know."</p>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Goals:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Find specialized tools for a new project.</li>
+                                <li>Evaluate alternatives to his current software stack.</li>
+                                <li>Avoid lengthy IT approval processes.</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Frustrations:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Doesn't know what tools are already licensed.</li>
+                                <li>Risk of using an unapproved (Shadow IT) tool.</li>
+                                <li>Finding internal reviews or recommendations is impossible.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+                        <h3 class="text-2xl font-bold text-gray-900">Maria, The IT Admin</h3>
+                        <p class="mt-2 text-sm text-blue-500 font-semibold">"Another ticket for Figma access... that's the tenth this week."</p>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Goals:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Reduce repetitive, low-level support tickets.</li>
+                                <li>Ensure employees use secure, compliant software.</li>
+                                <li>Maintain a clear overview of software licenses.</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-semibold">Frustrations:</h4>
+                            <ul class="list-disc list-inside text-gray-600">
+                                <li>Spends too much time on manual access provisioning.</li>
+                                <li>Lack of a central place to direct employees for app info.</li>
+                                <li>Chasing down Shadow IT usage discovered during audits.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Feature Prioritization</h2>
+                    <p class="mt-4 text-lg text-gray-600">Based on user needs and business goals, we identified several potential features. To determine our MVP and future roadmap, we prioritized them on a 2x2 matrix of Impact vs. Effort. The interactive chart below visualizes this, with higher-impact, lower-effort features representing the best starting points. Hover over any feature to see more details.</p>
+                </div>
+                <div class="mt-12">
+                    <div class="chart-container">
+                        <canvas id="featureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="wireframes" class="py-16 md:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Low-Fidelity Wireframes</h2>
+                    <p class="mt-4 text-lg text-gray-600">These wireframes illustrate the core user flow and layout of the proposed Employee App Catalog. They focus on structure and functionality over visual design, outlining key screens like the main discovery page, the detailed application view, and the access request process. The goal is a clean, intuitive interface that prioritizes search and discovery.</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-bold text-center text-gray-700 mb-4">1. Catalog Home Page</h3>
+                        <div class="space-y-3">
+                            <div class="h-10 bg-gray-200 rounded flex items-center justify-between px-2">
+                                <span class="text-sm text-gray-500">Search for apps...</span>
+                                <div class="w-5 h-5 bg-gray-400 rounded-full"></div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <div class="w-1/3 h-8 bg-gray-300 rounded"></div>
+                                <div class="w-1/3 h-8 bg-gray-200 rounded"></div>
+                                <div class="w-1/3 h-8 bg-gray-200 rounded"></div>
+                            </div>
+                            <div class="h-6 w-3/4 bg-gray-300 rounded mt-4"></div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                                <div class="h-24 bg-gray-200 rounded"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-bold text-center text-gray-700 mb-4">2. App Detail Page</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-16 h-16 bg-gray-300 rounded-lg"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-6 w-3/4 bg-gray-300 rounded"></div>
+                                    <div class="h-4 w-1/2 bg-gray-200 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="h-10 bg-blue-200 rounded"></div>
+                            <div class="space-y-1">
+                                <div class="h-4 w-full bg-gray-200 rounded"></div>
+                                <div class="h-4 w-full bg-gray-200 rounded"></div>
+                                <div class="h-4 w-5/6 bg-gray-200 rounded"></div>
+                            </div>
+                            <div class="h-5 w-1/3 bg-gray-300 rounded mt-4"></div>
+                            <div class="h-4 w-full bg-gray-200 rounded"></div>
+                            <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
+                        </div>
+                    </div>
+                    <div class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-bold text-center text-gray-700 mb-4">3. Access Request Modal</h3>
+                        <div class="space-y-3">
+                             <div class="h-6 w-3/4 bg-gray-300 rounded"></div>
+                             <div class="h-4 w-full bg-gray-200 rounded"></div>
+                             <div class="h-4 w-1/2 bg-gray-300 rounded mt-4"></div>
+                             <div class="h-16 bg-gray-200 rounded"></div>
+                             <div class="flex justify-end space-x-2 mt-4">
+                                <div class="w-20 h-9 bg-gray-300 rounded"></div>
+                                <div class="w-20 h-9 bg-blue-200 rounded"></div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="metrics" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Measuring Success</h2>
+                    <p class="mt-4 text-lg text-gray-600">To validate the effectiveness of the Employee App Catalog, we will track a set of clear, measurable success metrics. These KPIs are aligned with our project goals and will provide insight into adoption, efficiency gains, and overall employee satisfaction. Our primary aim is to demonstrate a tangible reduction in IT workload and an increase in employee self-sufficiency.</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="stat-card">
+                        <div class="text-blue-500 text-4xl font-bold">25%</div>
+                        <p class="mt-2 text-lg font-medium text-gray-700">Reduction in Access-Related IT Tickets</p>
+                        <p class="mt-1 text-gray-500">Target for Q1 post-launch</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-blue-500 text-4xl font-bold">40%</div>
+                        <p class="mt-2 text-lg font-medium text-gray-700">Increase in Approved App Adoption</p>
+                        <p class="mt-1 text-gray-500">Measured by new access grants via catalog</p>
+                    </div>
+                     <div class="stat-card">
+                        <div class="text-blue-500 text-4xl font-bold">>8</div>
+                        <p class="mt-2 text-lg font-medium text-gray-700">Employee Satisfaction Score (CSAT)</p>
+                         <p class="mt-1 text-gray-500">For the app discovery experience</p>
+                    </div>
+                </div>
+                <div class="mt-16">
+                    <div class="chart-container">
+                        <canvas id="metricsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <footer class="bg-gray-800 text-white">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center">
+            <p>Priyansh Sharma | 22BCE2381</p>
+            <p class="mt-2 text-sm text-gray-400">Product Management Case Study for Zluri</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const competitorData = [
+        { name: 'Microsoft AppSource', category: 'enterprise', key_takeaway: 'Strong categorization and publisher trust signals. UX can be dense.' },
+        { name: 'Salesforce AppExchange', category: 'enterprise', key_takeaway: 'Excellent use of user reviews and ratings to guide decisions.' },
+        { name: 'Google Workspace Marketplace', category: 'enterprise', key_takeaway: 'Seamless integration with existing tools is a key value proposition.' },
+        { name: 'Okta End-User Dashboard', category: 'internal', key_takeaway: 'Simple, card-based UI is effective for quick access but limited for discovery.' },
+        { name: 'ServiceNow App Store', category: 'internal', key_takeaway: 'Focuses heavily on ITIL workflows and approvals, less on user-friendly discovery.' },
+        { name: 'AWS Service Catalog', category: 'internal', key_takeaway: 'Powerful for technical users but too complex for a general employee audience.' },
+        { name: 'Apple App Store', category: 'consumer', key_takeaway: 'Sets the standard for UX with curated lists, editorial content, and intuitive search.' },
+        { name: 'Google Play Store', category: 'consumer', key_takeaway: 'Effective use of personalized recommendations and "similar apps" features.' },
+        { name: 'Freshservice', category: 'internal', key_takeaway: 'Good integration of service requests with the app catalog concept.' }
+    ];
+
+    const competitorGrid = document.getElementById('competitor-grid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    const renderCompetitors = (filter = 'all') => {
+        competitorGrid.innerHTML = '';
+        const filteredData = filter === 'all' ? competitorData : competitorData.filter(c => c.category === filter);
+        
+        filteredData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'competitor-card bg-white p-6 rounded-lg border border-gray-200 transform transition-transform duration-300 hover:scale-105';
+            card.setAttribute('data-category', item.category);
+            card.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-900">${item.name}</h3>
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-500">${item.category}</span>
+                <p class="mt-4 text-gray-600"><strong class="text-gray-800">Key Takeaway:</strong> ${item.key_takeaway}</p>
+            `;
+            competitorGrid.appendChild(card);
+        });
+    };
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const filter = button.id.replace('filter-', '');
+            
+            filterButtons.forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700');
+            });
+            
+            button.classList.add('bg-blue-500', 'text-white');
+            button.classList.remove('bg-white', 'text-gray-700');
+            
+            renderCompetitors(filter);
+        });
+    });
+
+    renderCompetitors();
+
+    const featureData = {
+        labels: ['Low Effort', '', 'High Effort'],
+        datasets: [
+            { label: 'Quick Wins', data: [{x: 0.5, y: 1.5, r: 15, name: 'Search & Filtering'}], backgroundColor: 'rgba(59, 130, 246, 0.7)' },
+            { label: 'Major Projects', data: [{x: 2.2, y: 1.8, r: 20, name: 'Personalized Recommendations'}], backgroundColor: 'rgba(239, 68, 68, 0.7)' },
+            { label: 'Fill-ins', data: [{x: 0.8, y: 0.4, r: 12, name: 'App Categories'}], backgroundColor: 'rgba(16, 185, 129, 0.7)' },
+            { label: 'Thankless Tasks', data: [{x: 1.9, y: 0.3, r: 10, name: 'Complex Approval Workflows'}], backgroundColor: 'rgba(245, 158, 11, 0.7)' },
+            { label: 'Core MVP', data: [
+                {x: 0.4, y: 1.8, r: 18, name: 'App Detail Pages'},
+                {x: 0.9, y: 1.2, r: 16, name: '1-Click Access Request'},
+            ], backgroundColor: 'rgba(59, 130, 246, 0.7)' },
+            { label: 'Future Roadmap', data: [
+                 {x: 2.5, y: 1.5, r: 17, name: 'Employee Ratings & Reviews'},
+                 {x: 1.5, y: 1.9, r: 14, name: 'Integration with Slack/Teams'}
+            ], backgroundColor: 'rgba(239, 68, 68, 0.7)' },
+        ]
+    };
+
+    const featureChartCtx = document.getElementById('featureChart').getContext('2d');
+    new Chart(featureChartCtx, {
+        type: 'bubble',
+        data: featureData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.raw.name;
+                        }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Impact vs. Effort Matrix',
+                    font: { size: 18 }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Impact', font: { size: 14, weight: 'bold' } },
+                    max: 2,
+                    ticks: {
+                        callback: function(value, index, values) {
+                           return value === 0 ? 'Low' : (value === 2 ? 'High' : '');
+                        }
+                    }
+                },
+                x: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Effort', font: { size: 14, weight: 'bold' } },
+                    max: 3,
+                     ticks: {
+                        callback: function(value, index, values) {
+                           return value === 0 ? 'Low' : (value === 3 ? 'High' : '');
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const metricsChartCtx = document.getElementById('metricsChart').getContext('2d');
+    new Chart(metricsChartCtx, {
+        type: 'bar',
+        data: {
+            labels: ['IT Tickets (Access)', 'Shadow IT Incidents', 'Time to Find App (Avg. Mins)'],
+            datasets: [{
+                label: 'Current State (Estimated)',
+                data: [100, 30, 15],
+                backgroundColor: 'rgba(203, 213, 225, 1)',
+                borderColor: 'rgba(100, 116, 139, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Target State (6 Months)',
+                data: [25, 10, 3],
+                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderColor: 'rgba(30, 64, 175, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Projected Impact on Key Metrics',
+                    font: { size: 18 }
+                },
+                legend: {
+                    position: 'top',
+                },
+            }
+        }
+    });
+
+    const navLinks = document.querySelectorAll('a[href^="#"]');
+    const sections = document.querySelectorAll('section');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('nav-link-active');
+                    if (link.getAttribute('href').substring(1) === entry.target.id) {
+                        link.classList.add('nav-link-active');
+                    }
+                });
+            }
+        });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+
+    sections.forEach(section => {
+        observer.observe(section);
+    });
+
+});
+</script>
+</body>
+</html>
